@@ -20,8 +20,9 @@ const SILAH = {
   roket:  {dmg: 45,  rng: 62,  cd: 2.5, p: "fuze",   ses: "mr7_roket",    vs: {inf: .4, veh: 1, bld: .7, air: 1}},
   heli:   {dmg: 32,  rng: 62,  cd: 1.2, p: "fuze",   ses: "mr7_roket",    vs: {inf: 1, veh: 1, bld: .8, air: 0}},
   ucak:   {dmg: 120, rng: 40,  cd: .45, p: "bomba",   ses: "mr7_roket",    vs: {inf: 1, veh: 1, bld: 1, air: .6}},
-  lazer:  {dmg: 26,  rng: 95,  cd: .6,  p: "lazer",  ses: "mr7_lazer",    vs: {inf: 1, veh: .6, bld: .3, air: 1}},
-  emp:    {dmg: 5,   rng: 105, cd: 3.0, p: "emp",    ses: "mr7_roket",    vs: {inf: 1, veh: 1, bld: 1, air: 1}, emp: 5},
+  lazer:  {dmg: 26,  rng: 120, cd: .6,  p: "lazer",  ses: "mr7_lazer",    vs: {inf: 1, veh: .6, bld: .3, air: 1}},
+  emp:    {dmg: 5,   rng: 120, cd: 3.0, p: "emp",    ses: "mr7_roket",    vs: {inf: 1, veh: 1, bld: 1, air: 1}, emp: 5},
+  nobet:  {dmg: 45,  rng: 175, cd: .7,  p: "fuze",   ses: "mr7_roket",    vs: {inf: .5, veh: .6, bld: .2, air: 2}},
   dron:   {dmg: 10,  rng: 50,  cd: 1.2, p: "kursun", ses: "mr7_tarama",   vs: {inf: 1, veh: .5, bld: .3, air: .5}},
 };
 
@@ -36,7 +37,7 @@ const TUR = {
   pist:    {ad: "Hava Üssü",      tip: "b", m: "trpist",     boy: 56, hp: 1800, fiyat: 1500, guc: -2, ayak: 7, sure: 16, ap: ["ucak"], on: ["fabrika"]},
   lazer:   {ad: "Lazer Taret",    tip: "b", m: "trlasertrt", boy: 10, hp: 900,  fiyat: 800,  guc: -2, ayak: 2,  sure: 9,  w: ["lazer"], on: ["santral"]},
   combat:  {ad: "Savaş Tareti",   tip: "b", m: "trcombat",   boy: 12, hp: 1100, fiyat: 1000, guc: -2, ayak: 2,  sure: 10, w: ["emp"], on: ["kisla"]},
-  sentry:  {ad: "Nöbetçi Taret",  tip: "b", m: "trsentry",   boy: 13, hp: 1000, fiyat: 1200, guc: -3, ayak: 2,  sure: 10, w: ["emp"], on: ["fabrika"]},
+  sentry:  {ad: "Nöbetçi Taret",  tip: "b", m: "trsentry",   boy: 13, hp: 1000, fiyat: 1200, guc: -3, ayak: 2,  sure: 10, w: ["nobet"], on: ["fabrika"]},
   dozer:   {ad: "Dozer",          tip: "u", m: "trdozer",    boy: 10, hp: 500,  fiyat: 1000, hiz: 22, sure: 8,  z: "veh",
             insa: ["santral", "ikmal", "kisla", "fabrika", "pist", "lazer", "combat", "sentry"]},
   kamyon:  {ad: "İkmal Kamyonu",  tip: "u", m: "trsuptrk",   boy: 12, hp: 500,  fiyat: 600,  hiz: 26, sure: 7,  z: "veh", topla: 1},
@@ -230,6 +231,11 @@ function gorselYap(tur, sahip) {
     const r = (t.tip === "b" ? t.ayak * 4 : t.boy) * .62;
     const halka = new T.Mesh(new T.RingGeometry(r * .82, r, 28), new T.MeshBasicMaterial({color: RENK[sahip], transparent: true, opacity: .7, depthWrite: false}));
     halka.rotation.x = -Math.PI / 2; halka.position.y = .4; g.add(halka); g.userData.halka = halka;
+    if (t.tip === "b" && t.w) { // taretin menzili: seçilince görünür
+      const m = Math.max(...t.w.map(s => SILAH[s].rng));
+      const mz = new T.Mesh(new T.RingGeometry(m - 1.2, m, 64), new T.MeshBasicMaterial({color: RENK[sahip], transparent: true, opacity: .5, depthWrite: false}));
+      mz.rotation.x = -Math.PI / 2; mz.position.y = .6; mz.visible = false; g.add(mz); g.userData.menzil = mz;
+    }
     const bayrak = new T.Mesh(new T.PlaneGeometry(t.tip === "b" ? 5 : 2, t.tip === "b" ? 3 : 1.2), new T.MeshBasicMaterial({color: RENK[sahip], side: T.DoubleSide}));
     bayrak.position.set(0, t.tip === "b" ? t.boy * .55 + 4 : 0, 0); if (t.tip !== "b") bayrak.visible = false; g.add(bayrak);
   }
@@ -596,11 +602,11 @@ function binaGuncelle(e, dt) {
   if (e.emp > 0) { e.emp -= dt; return; }
   if (t.w) {
     for (const s of t.w) e.cd[s] = Math.max(0, (e.cd[s] || 0) - dt);
-    if (!gucVar(e.o)) return;
+    const gucsuz = !gucVar(e.o);
     let h = e.hedef && G.ents.get(e.hedef);
     const menzil = Math.max(...t.w.map(s => SILAH[s].rng));
     if (!h || uz(e.x, e.z, h.x, h.z) > menzil) { h = enYakinDusman(e, menzil); e.hedef = h ? h.id : null; }
-    if (h) { e.r = Math.atan2(h.z - e.z, h.x - e.x); for (const s of t.w) if (!e.cd[s] && hedefOlabilir(s, h)) { e.cd[s] = SILAH[s].cd; ateset(e, s, h); } }
+    if (h) { e.r = Math.atan2(h.z - e.z, h.x - e.x); for (const s of t.w) if (!e.cd[s] && hedefOlabilir(s, h)) { e.cd[s] = SILAH[s].cd * (gucsuz ? 2.5 : 1); ateset(e, s, h); } }
   }
   if (e.q.length) {
     const is = e.q[0], ut = TUR[is.t];
@@ -691,7 +697,9 @@ function simule(dt) {
     if (m.kalan <= 0) {
       G.mermiler.splice(G.mermiler.indexOf(m), 1);
       const h = G.ents.get(m.hid);
-      if (h && uz(h.x, h.z, m.x, m.z) < 25) hasar(h, m.sil, m.sahip);
+      // füze ve lazer güdümlü: hedef yaşıyorsa vurur; mermi ve bomba yere düşer, kaçan kurtulur
+      const gudumlu = ["fuze", "lazer", "emp", "kursun"].includes(SILAH[m.sil].p);
+      if (h && (gudumlu || uz(h.x, h.z, m.x, m.z) < 25)) hasar(h, m.sil, m.sahip);
     }
   }
   for (const e of [...G.ents.values()]) {
@@ -742,6 +750,7 @@ function gorunumGuncelle(liste, dt, yumusak) {
       if (!t.w) v.g.rotation.y = [0, Math.PI, -Math.PI / 2, Math.PI / 2, 0, Math.PI][e.o] || 0;
     }
     if (v.g.userData.halka) v.g.userData.halka.material.opacity = seciliIds.has(e.id) ? 1 : .45;
+    if (v.g.userData.menzil) v.g.userData.menzil.visible = seciliIds.has(e.id) || (insaModu && TUR[insaModu].w);
   }
   for (const [id, v] of gor) if (!gorulen.has(id)) { scene.remove(v.g); gor.delete(id); seciliIds.delete(id); }
 }
@@ -1022,8 +1031,7 @@ function panelCiz() {
       dugme(u.ad, u.fiyat, ikonStil(ad), !olur || p[0] < u.fiyat, () => {
         if (!olur) { mesaj("Önce gerekli: " + u.on.map(o => TUR[o].ad).join(", ")); return; }
         if (p[0] < u.fiyat) { mesaj("Yeterli para yok"); return; }
-        if (dokunmatik) { otomatikKur(ad, ilk); return; }
-        insaModu = ad; mesaj(u.ad + " için yere tıkla"); panelCiz.son = null;
+        insaModu = ad; mesaj(dokunmatik ? u.ad + ": kurmak istediğin yere dokun" : u.ad + " için yere tıkla"); panelCiz.son = null;
       });
     }
   }
