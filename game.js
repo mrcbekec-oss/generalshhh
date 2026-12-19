@@ -37,9 +37,10 @@ const TUR = {
   pist:    {ad: "Hava Üssü",      tip: "b", m: "trpist",     boy: 56, hp: 1800, fiyat: 1500, guc: -2, ayak: 7, sure: 16, ap: ["ucak"], on: ["fabrika"]},
   lazer:   {ad: "Lazer Taret",    tip: "b", m: "trlasertrt", boy: 10, hp: 900,  fiyat: 800,  guc: -2, ayak: 2,  sure: 9,  w: ["lazer"], on: ["santral"]},
   combat:  {ad: "Savaş Tareti",   tip: "b", m: "trcombat",   boy: 12, hp: 1100, fiyat: 1000, guc: -2, ayak: 2,  sure: 10, w: ["emp"], on: ["kisla"]},
+  kumtorba:{ad: "Kum Torbası",    tip: "b", m: "trkumtorba", boy: 24, hp: 8400, fiyat: 300,  guc: 0,  ayak: 3,  sure: 6},   // can = 2 kışla + 5 tank + 2 hava üssü
   sentry:  {ad: "Nöbetçi Taret",  tip: "b", m: "trsentry",   boy: 13, hp: 1000, fiyat: 1200, guc: -3, ayak: 2,  sure: 10, w: ["nobet"], on: ["fabrika"]},
   dozer:   {ad: "Dozer",          tip: "u", m: "trdozer",    boy: 10, hp: 500,  fiyat: 1000, hiz: 22, sure: 8,  z: "veh",
-            insa: ["santral", "ikmal", "kisla", "fabrika", "pist", "lazer", "combat", "sentry"]},
+            insa: ["santral", "ikmal", "kisla", "fabrika", "pist", "lazer", "combat", "sentry", "kumtorba"]},
   kamyon:  {ad: "İkmal Kamyonu",  tip: "u", m: "trsuptrk",   boy: 12, hp: 500,  fiyat: 600,  hiz: 26, sure: 7,  z: "veh", topla: 1},
   asker:   {ad: "Piyade",         tip: "u", m: null,         boy: 3,  hp: 120,  fiyat: 225,  hiz: 14, sure: 4,  z: "inf", w: ["tufek"]},
   roketci: {ad: "Roketatar",      tip: "u", m: null,         boy: 3,  hp: 110,  fiyat: 400,  hiz: 13, sure: 6,  z: "inf", w: ["roket"]},

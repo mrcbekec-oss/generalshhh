@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MR7GAME Anadolu Cephesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--kum:#c9a46a;--gece:#14110d;--panel:#1d1a15;--cizgi:#3a3226;--kirmizi:#d8282f;--yazi:#efe6d6;--soluk:#a89a82;--yesil:#5fbf4a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--gece);color:var(--yazi);font:15px/1.4 Saira,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.baslik{font-family:"Saira Condensed",Saira,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--kum);outline-offset:2px}
+#sahne{position:fixed;inset:0}
+#sahne canvas{display:block}
+#ust2d{position:fixed;inset:0;pointer-events:none}
+
+/* giris */
+#giris{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:radial-gradient(ellipse at 30% 40%,#5a3d1f 0%,#2a1d10 45%,#120e09 100%);z-index:20}
+#giris .sol{position:relative;overflow:hidden}
+#giris .sol canvas{width:100%;height:100%;display:block}
+#giris .sag{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px clamp(18px,4vw,56px);background:linear-gradient(90deg,rgba(18,14,9,0) 0%,rgba(18,14,9,.85) 18%)}
+#giris h1{font-size:clamp(40px,6vw,64px);line-height:1;margin:0;color:var(--yazi)}
+#giris h1 b{color:var(--kirmizi)}
+#giris .alt{color:var(--soluk);margin:-8px 0 6px;font-size:17px}
+.dugme{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:420px;min-height:54px;padding:10px 18px;border:1px solid #5b4a33;background:#2a2219;font:700 21px "Saira Condensed",sans-serif;text-align:left}
+.dugme small{font:400 14px Saira,sans-serif;color:var(--soluk)}
+.dugme:hover{background:#3a2e20;border-color:var(--kum)}
+.dugme.ana{background:var(--kirmizi);border-color:var(--kirmizi);color:#fff}
+.dugme.ana:hover{background:#ee3a40}
+.dugme.ana small{color:#ffd9d9}
+#oda{display:none;flex-direction:column;gap:12px;max-width:420px}
+#oda input{width:100%;min-height:50px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#120e09;border:1px solid #5b4a33;color:var(--yazi)}
+#odaDurum{color:var(--soluk);min-height:44px}
+#lobi{display:none;flex-direction:column;gap:10px;max-width:420px}
+#odaKodu{color:var(--soluk)} #odaKodu b{color:var(--kum);font-size:24px;letter-spacing:.2em}
+#lobiSatir{display:flex;flex-direction:column;gap:8px}
+#duzenler{display:flex;flex-wrap:wrap;gap:6px}#duzenler button{flex:1 1 auto;min-height:40px;padding:0 10px;background:#2a2219;border:1px solid #5b4a33;color:var(--yazi);font:700 16px "Saira Condensed",sans-serif}#duzenler button:hover{border-color:var(--kum)}
+.ls{display:grid;grid-template-columns:14px 64px 1fr 104px;align-items:center;gap:8px;background:#2a2219;border:1px solid #5b4a33;padding:8px 10px}
+.ls i{width:14px;height:14px;border-radius:50%}
+.ls b{font:700 17px "Saira Condensed",sans-serif}
+.ls select{min-height:40px;background:#120e09;color:var(--yazi);border:1px solid #5b4a33;font:15px Saira,sans-serif;padding:0 6px;width:100%}
+.ls select:disabled{opacity:.75}
+#lobiNot{color:var(--kirmizi);min-height:20px;font-size:14px}
+#bLobiBasla:disabled{opacity:.45;cursor:not-allowed}
+#odaDurum b{color:var(--kum);font-size:22px;letter-spacing:.2em}
+#yukleme{color:var(--soluk);font-size:14px}
+#yukBar{height:4px;background:#3a2e20;max-width:420px}
+#yukBar i{display:block;height:100%;width:0;background:var(--kum);transition:width .2s}
+@media(max-width:760px){#giris{grid-template-columns:1fr;grid-template-rows:38vh 1fr}#giris .sag{background:rgba(18,14,9,.92);justify-content:flex-start;padding-top:18px}}
+
+/* oyun arayuzu */
+#ui{position:fixed;inset:0;pointer-events:none;display:none;z-index:5}
+#ust{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:8px 12px;background:linear-gradient(#14110dee,#14110d00);font:700 20px "Saira Condensed",sans-serif;pointer-events:auto}
+#para{color:var(--kum)}
+#guc{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--soluk)}
+#gucBar{width:90px;height:8px;background:#3a2e20;position:relative}
+#gucBar i{position:absolute;left:0;top:0;bottom:0;background:var(--yesil)}
+#ust .bos{flex:1}
+#ust button{min-height:40px;padding:0 14px;background:#2a2219;border:1px solid #5b4a33;font:700 16px "Saira Condensed",sans-serif}
+#mesaj{position:absolute;top:56px;left:50%;transform:translateX(-50%);font:700 22px "Saira Condensed",sans-serif;color:#fff;text-shadow:0 2px 6px #000;text-align:center;pointer-events:none}
+#alt{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:170px minmax(0,1fr) minmax(0,300px);gap:10px;padding:10px;background:linear-gradient(#1d1a15f0,#14110df8);border-top:2px solid #5b4a33;pointer-events:auto}
+#harita{width:150px;height:150px;background:#000;border:1px solid #5b4a33;display:block;touch-action:none}
+#secim{display:flex;gap:10px;align-items:flex-start;overflow:hidden}
+#secimResim{width:128px;height:96px;flex:none;background:#0d0b08 center/cover no-repeat;border:1px solid #5b4a33}
+#secimYazi .baslik{font-size:22px;font-weight:700;line-height:1.1}
+#secimYazi .bilgi{color:var(--soluk);font-size:14px}
+#secimCan{height:6px;background:#3a2e20;margin:6px 0;width:160px}
+#secimCan i{display:block;height:100%;background:var(--yesil)}
+#komutlar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start}
+.k{position:relative;height:56px;border:1px solid #5b4a33;background:#2a2219 center/cover no-repeat;font:700 12px "Saira Condensed",sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:2px;text-shadow:0 1px 3px #000,0 0 2px #000;overflow:hidden}
+.k:hover{border-color:var(--kum)}
+.k.yok{filter:grayscale(1) brightness(.5)}
+.k .fiyat{position:absolute;top:1px;right:3px;color:var(--kum)}
+.k .sira{position:absolute;top:1px;left:3px;color:#fff;background:var(--kirmizi);padding:0 4px}
+.k .dolum{position:absolute;left:0;bottom:0;height:4px;background:var(--kum)}
+.k.yazi{align-items:center;font-size:15px;background:#3a2e20}
+@media(max-width:760px){#alt{grid-template-columns:110px minmax(0,1fr);grid-template-rows:auto auto;padding:6px;gap:6px}#harita{width:104px;height:104px}#secimResim{width:80px;height:60px}#komutlar{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}.k{height:48px}#secimCan{width:110px}#ust{font-size:17px}#gucBar{width:60px}}
+#son{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,8,5,.8);z-index:30}
+#son div{text-align:center}
+#son h2{font-size:64px;margin:0 0 12px}
+#yardim{position:fixed;inset:auto 12px 190px auto;max-width:300px;background:#1d1a15f2;border:1px solid #5b4a33;padding:12px 14px;font-size:14px;display:none;z-index:6;pointer-events:auto}
+#yardim b{color:var(--kum)}
+</style>
+</head>
+<body>
+<div id="sahne"></div>
+<canvas id="ust2d"></canvas>
+
+<section id="giris">
+  <div class="sol"><canvas id="girisResim"></canvas></div>
+  <div class="sag">
+    <h1>MR7GAME<br><b>Anadolu Cephesi</b></h1>
+    <p class="alt">Üssünü kur, ikmal topla, ordunu yönet ve düşman karargâhını yık.</p>
+    <div id="menu" style="display:flex;flex-direction:column;gap:12px">
+      <button class="dugme ana" id="bBot">Bilgisayara karşı <small>Tek oyuncu, 2–6 taraf</small></button>
+      <button class="dugme" id="bKur">Online oyun kur <small>6 kişiye kadar, takımlı</small></button>
+      <button class="dugme" id="bKatil">Online oyuna katıl <small>Kodu yaz</small></button>
+    </div>
+    <div id="oda">
+      <input id="kod" maxlength="4" placeholder="KOD" autocomplete="off" aria-label="Oda kodu">
+      <button class="dugme ana" id="bOdaTamam">Katıl</button>
+      <div id="odaDurum"></div>
+      <button class="dugme" id="bGeri">Geri</button>
+    </div>
+    <div id="lobi">
+      <div id="odaKodu"></div>
+      <div id="duzenler"><button data-d="1v1">1'e 1</button><button data-d="2v2">2'ye 2</button><button data-d="3v1">3'e 1</button><button data-d="3v3">3'e 3</button><button data-d="1v1v1">3 taraf</button><button data-d="herkes">Herkes tek</button></div>
+      <div id="lobiSatir"></div>
+      <div id="lobiNot"></div>
+      <button class="dugme ana" id="bLobiBasla">Oyunu başlat</button>
+      <button class="dugme" id="bLobiGeri">Geri</button>
+    </div>
+    <div id="yukleme">Modeller yükleniyor…</div>
+    <div id="yukBar"><i></i></div>
+  </div>
+</section>
+
+<div id="ui">
+  <div id="ust">
+    <span id="para">$0</span>
+    <span id="guc">Güç <span id="gucBar"><i></i></span> <span id="gucYazi"></span></span>
+    <span class="bos"></span>
+    <button id="bHepsi">Ordunun hepsi</button>
+    <button id="bSes" title="Sesi aç/kapat">🔊</button>
+    <button id="bYardim">?</button>
+  </div>
+  <div id="mesaj"></div>
+  <div id="alt">
+    <canvas id="harita" width="300" height="300"></canvas>
+    <div id="secim"><div id="secimResim"></div><div id="secimYazi"></div></div>
+    <div id="komutlar"></div>
+  </div>
+</div>
+<div id="yardim">
+  <b>Bilgisayar:</b> sol tık seç, sürükle kutu seç, sağ tık git/saldır. Kenar veya WASD ile kaydır, tekerlek yakınlaştırır.<br>
+  <b>Tablet:</b> birime dokun seç, yere ya da düşmana dokun git/saldır. İki parmakla kaydır ve yakınlaştır. Boş yere iki kez dokun seçimi bırakır.<br>
+  <b>İpucu:</b> Dozerle santral, ikmal merkezi, kışla ve fabrika kur. Kamyonlar ikmali kendisi toplar.
+</div>
+<div id="son"><div><h2 id="sonYazi"></h2><button class="dugme ana" id="bTekrar" style="margin:auto">Ana menü</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="game.js?v=20261219b"></script>
+</body>
+</html>
