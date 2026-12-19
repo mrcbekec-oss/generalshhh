@@ -34,6 +34,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kum);outline-of
 #oda{display:none;flex-direction:column;gap:12px;max-width:420px}
 #oda input{width:100%;min-height:50px;font:700 26px "Saira Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#120e09;border:1px solid #5b4a33;color:var(--yazi)}
 #odaDurum{color:var(--soluk);min-height:44px}
+#lobi{display:none;flex-direction:column;gap:10px;max-width:420px}
+#odaKodu{color:var(--soluk)} #odaKodu b{color:var(--kum);font-size:24px;letter-spacing:.2em}
+#lobiSatir{display:flex;flex-direction:column;gap:8px}
+#duzenler{display:flex;flex-wrap:wrap;gap:6px}#duzenler button{flex:1 1 auto;min-height:40px;padding:0 10px;background:#2a2219;border:1px solid #5b4a33;color:var(--yazi);font:700 16px "Saira Condensed",sans-serif}#duzenler button:hover{border-color:var(--kum)}
+.ls{display:grid;grid-template-columns:14px 64px 1fr 104px;align-items:center;gap:8px;background:#2a2219;border:1px solid #5b4a33;padding:8px 10px}
+.ls i{width:14px;height:14px;border-radius:50%}
+.ls b{font:700 17px "Saira Condensed",sans-serif}
+.ls select{min-height:40px;background:#120e09;color:var(--yazi);border:1px solid #5b4a33;font:15px Saira,sans-serif;padding:0 6px;width:100%}
+.ls select:disabled{opacity:.75}
+#lobiNot{color:var(--kirmizi);min-height:20px;font-size:14px}
+#bLobiBasla:disabled{opacity:.45;cursor:not-allowed}
 #odaDurum b{color:var(--kum);font-size:22px;letter-spacing:.2em}
 #yukleme{color:var(--soluk);font-size:14px}
 #yukBar{height:4px;background:#3a2e20;max-width:420px}
@@ -84,8 +95,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kum);outline-of
     <h1>MR7GAME<br><b>Anadolu Cephesi</b></h1>
     <p class="alt">Üssünü kur, ikmal topla, ordunu yönet ve düşman karargâhını yık.</p>
     <div id="menu" style="display:flex;flex-direction:column;gap:12px">
-      <button class="dugme ana" id="bBot">Bilgisayara karşı <small>Tek oyuncu</small></button>
-      <button class="dugme" id="bKur">Online oyun kur <small>Kod al, arkadaşına ver</small></button>
+      <button class="dugme ana" id="bBot">Bilgisayara karşı <small>Tek oyuncu, 2–6 taraf</small></button>
+      <button class="dugme" id="bKur">Online oyun kur <small>6 kişiye kadar, takımlı</small></button>
       <button class="dugme" id="bKatil">Online oyuna katıl <small>Kodu yaz</small></button>
     </div>
     <div id="oda">
@@ -93,6 +104,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kum);outline-of
       <button class="dugme ana" id="bOdaTamam">Katıl</button>
       <div id="odaDurum"></div>
       <button class="dugme" id="bGeri">Geri</button>
+    </div>
+    <div id="lobi">
+      <div id="odaKodu"></div>
+      <div id="duzenler"><button data-d="1v1">1'e 1</button><button data-d="2v2">2'ye 2</button><button data-d="3v1">3'e 1</button><button data-d="3v3">3'e 3</button><button data-d="1v1v1">3 taraf</button><button data-d="herkes">Herkes tek</button></div>
+      <div id="lobiSatir"></div>
+      <div id="lobiNot"></div>
+      <button class="dugme ana" id="bLobiBasla">Oyunu başlat</button>
+      <button class="dugme" id="bLobiGeri">Geri</button>
     </div>
     <div id="yukleme">Modeller yükleniyor…</div>
     <div id="yukBar"><i></i></div>
@@ -105,6 +124,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--kum);outline-of
     <span id="guc">Güç <span id="gucBar"><i></i></span> <span id="gucYazi"></span></span>
     <span class="bos"></span>
     <button id="bHepsi">Ordunun hepsi</button>
+    <button id="bSes" title="Sesi aç/kapat">🔊</button>
     <button id="bYardim">?</button>
   </div>
   <div id="mesaj"></div>
